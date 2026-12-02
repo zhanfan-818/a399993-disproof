@@ -2,7 +2,7 @@
 
 **Author:** Shi Hanghang (Zhuhai, China)  
 **Target Problem:** OEIS [A399993](https://oeis.org/A399993) (*Least middle term of an arithmetic progression of three squares that each have exactly $6n-3$ divisors*)  
-**Zenodo Preprint / DOI:** *(Pending upload authorization)*
+**Zenodo Preprint / DOI:** [10.5281/zenodo.24751971](https://doi.org/10.5281/zenodo.24751971) (Concept DOI: [10.5281/zenodo.24751970](https://doi.org/10.5281/zenodo.24751970))
 
 ---
 

@@ -42,7 +42,7 @@ Once the Zenodo DOI is obtained, submit a comment/edit on OEIS A399993:
 - **COMMENTS** update (below the conjecture):
   > The conjecture is false for infinitely many $n$, with smallest counterexample $n = 284$ ($2n - 1 = 567$, $6n - 3 = 1701$): here $m_0(284) = 2^4 \cdot 3^3 \cdot 5 \cdot 11 = 23760$ gives $(13 \cdot 23760)^2 = 308880^2$, whereas $(7, 17, 23) \cdot (2^3 \cdot 3 \cdot 5 \cdot 11 \cdot 13) = (120120, 291720, 394680)$ gives $a(284) = 291720^2 < 308880^2$. More generally, for every prime $p \ge 7$, at $n(p) = (81p + 1)/2$ and $k = (p - 1)/2$, the triple $(7, 17, 23) \cdot (2^k \cdot 3 \cdot 5 \cdot 11 \cdot 13)$ gives $a(n(p)) \le (36465 \cdot 2^k)^2 < (38610 \cdot 2^k)^2 \le 169\,m_0(n(p))^2$. - _Shi Hanghang_, Dec 02 2026
 - **LINKS** addition:
-  > Shi Hanghang, <a href="https://doi.org/<insert Zenodo DOI>">Infinitely Many Counterexamples to the OEIS A399993 Conjecture</a>, Zenodo preprint and Lean 4 formalization (2026).
+  > Shi Hanghang, <a href="https://doi.org/10.5281/zenodo.24751971">Infinitely Many Counterexamples to the OEIS A399993 Conjecture</a>, Zenodo preprint and Lean 4 formalization (2026).
 
 ---
 
