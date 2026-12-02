@@ -1,0 +1,324 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue,
+  citecolor=blue,
+  urlcolor=blue
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\taufn}{\tau}
+
+\title[Disproof of the OEIS A399993 Conjecture]{Infinitely Many Counterexamples to the OEIS A399993 Conjecture}
+
+\author{Shi Hanghang}
+\address{Zhuhai, China}
+
+\date{December 2, 2026}
+
+\subjclass[2020]{Primary 11A25, 11B25; Secondary 11D09, 68V20}
+\keywords{arithmetic progression of squares, divisor function, OEIS A399993, OEIS A016017, counterexample, Lean 4 formalization}
+
+\begin{document}
+
+\begin{abstract}
+For $n \ge 1$, OEIS \href{https://oeis.org/A399993}{A399993} defines $a(n)$ as the least positive integer $y^2$ forming the middle term of a strictly increasing three-term arithmetic progression of squares $x^2 < y^2 < z^2$ ($x^2 + z^2 = 2y^2$) such that $\taufn(x^2) = \taufn(y^2) = \taufn(z^2) = 6n - 3$, where $\taufn$ is the divisor-counting function. The OEIS entry conjectures that $a(n) = 169\,m_0(n)^2$ for all $n \ge 1$, where $m_0(n)$ is the least positive integer coprime to $7 \cdot 13 \cdot 17$ with $\taufn(m_0(n)^2) = 2n - 1$.
+
+We disprove this conjecture and construct an explicit infinite family of counterexamples. Using the alternative base triple $(7, 17, 23)$ instead of $(7, 13, 17)$ frees the prime $13$ as an available multiplier factor. For every prime $p \ge 7$, setting $k = (p - 1)/2$ and $n(p) = (81p + 1)/2$, we prove that
+\[
+  a(n(p)) \le \bigl(36465 \cdot 2^k\bigr)^2 < \bigl(38610 \cdot 2^k\bigr)^2 \le 169\, m_0(n(p))^2.
+\]
+At $p = 7$, this yields the concrete counterexample $n = 284$, where $m_0(284) = 23760$ gives conjectured value $308880^2 = 95{,}406{,}854{,}400$, whereas the triple $(120120^2, 291720^2, 394680^2)$ yields $a(284) \le 291720^2 = 85{,}100{,}558{,}400$. Exhaustive Gaussian-integer search over all $1 \le n \le 284$ confirms that $a(284) = 291720^2$ and that $n = 284$ is the smallest counterexample. The infinite counterexample theorem, the exact value $m_0(284) = 23760$, and the refutation at $n = 284$ are formally verified in Lean~4 / Mathlib with zero \texttt{sorry}s and only standard axioms.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction and Main Results}
+
+Let $\taufn(N) = \#\{d \in \Z_{>0} : d \mid N\}$ denote the number of positive divisors of $N$ (OEIS~\href{https://oeis.org/A000005}{A000005}). A positive integer $N$ has an odd number of divisors if and only if $N$ is a perfect square, and by a classical theorem of Fermat and Euler~\cite{Dickson20}, no four distinct squares can form an arithmetic progression. Consequently, any nontrivial arithmetic progression of integers sharing an odd divisor count has at most three terms.
+
+For each integer $n \ge 1$, Sajid Hussain~\cite{OEIS-A399993} introduced OEIS~\href{https://oeis.org/A399993}{A399993}, defining $a(n)$ to be the least positive integer $y^2$ appearing as the middle term of a strictly increasing three-term arithmetic progression of squares
+\begin{equation}\label{eq:ap}
+  x^2 < y^2 < z^2, \qquad x^2 + z^2 = 2y^2,
+\end{equation}
+satisfying
+\begin{equation}\label{eq:tau}
+  \taufn(x^2) = \taufn(y^2) = \taufn(z^2) = 6n - 3.
+\end{equation}
+Since $(7, 13, 17)$ satisfies $7^2 + 17^2 = 49 + 289 = 338 = 2 \cdot 13^2$ and $\taufn(7^2) = \taufn(13^2) = \taufn(17^2) = 3$, scaling $(7, 13, 17)$ by any positive integer $m$ coprime to $7 \cdot 13 \cdot 17$ with $\taufn(m^2) = 2n - 1$ yields a valid triple $(7m, 13m, 17m)$ whose squares satisfy~\eqref{eq:ap} and have $3(2n - 1) = 6n - 3$ divisors each. Letting $m_0(n)$ denote the least positive integer coprime to $7 \cdot 13 \cdot 17$ such that $\taufn(m_0(n)^2) = 2n - 1$, it follows immediately that $a(n) \le (13\,m_0(n))^2 = 169\,m_0(n)^2$ for all $n \ge 1$.
+
+In~\cite{OEIS-A399993}, it was verified by exhaustive search for $1 \le n \le 50$ that $a(n) = 169\,m_0(n)^2$ (matching $169 \cdot \mathrm{A016017}(n)^2$ except where $\mathrm{A016017}(n)$ is not coprime to $7 \cdot 13 \cdot 17$, as occurs at $n = 41$ and $n = 68$), and the following conjecture was stated:
+
+\medskip
+\noindent\textbf{Conjecture (OEIS A399993).} \emph{For all $n \ge 1$, $a(n) = 169\, m_0(n)^2$.}
+\medskip
+
+We prove that this conjecture is false and fails infinitely often.
+
+\begin{theorem}[Infinite Family of Counterexamples]\label{thm:family}
+For every prime $p \ge 7$, let $k = (p - 1)/2 \ge 3$ and $n(p) = (81p + 1)/2$. Then
+\[
+  a(n(p)) \le \bigl(36465 \cdot 2^k\bigr)^2 < \bigl(38610 \cdot 2^k\bigr)^2 \le 169\, m_0(n(p))^2.
+\]
+In particular, $a(n) < 169\,m_0(n)^2$ holds for infinitely many $n \ge 1$.
+\end{theorem}
+
+Setting $p = 7$ in Theorem~\ref{thm:family} produces a concrete counterexample at $n = 284$ (where $2n - 1 = 567 = 3^4 \cdot 7$ and $6n - 3 = 1701$).
+
+\begin{corollary}[Concrete Counterexample at $n = 284$]\label{cor:284}
+At $n = 284$, one has $m_0(284) = 2^4 \cdot 3^3 \cdot 5 \cdot 11 = 23760$, so the conjectured value is $169\,m_0(284)^2 = 308880^2 = 95{,}406{,}854{,}400$. On the other hand, the triple
+\[
+  (x, y, z) = (120120, 291720, 394680) = (7, 17, 23) \cdot 17160
+\]
+satisfies~\eqref{eq:ap} and~\eqref{eq:tau} with $6 \cdot 284 - 3 = 1701$ divisors per square, proving
+\[
+  a(284) \le 291720^2 = 85{,}100{,}558{,}400 < 95{,}406{,}854{,}400 = 169\,m_0(284)^2.
+\]
+\end{corollary}
+
+Theorem~\ref{thm:family} and Corollary~\ref{cor:284} suffice to refute the conjecture both analytically and formally in Lean~4. Exhaustive numerical computation via Gaussian-integer factorization further establishes that $291720^2$ is the exact value of $a(284)$ and that $n = 284$ is the first index where the conjecture fails.
+
+\begin{proposition}[Computational Exactness and Minimality at $n = 284$]\label{prop:min}
+Exhaustive search over all three-term arithmetic progressions of squares with middle root $y < 13\,m_0(n)$ for $1 \le n \le 284$ verifies that $a(n) = 169\,m_0(n)^2$ for all $1 \le n \le 283$ and that $(120120, 291720, 394680)$ is the unique valid progression at $n = 284$ with $y \le 291720$; hence $a(284) = 291720^2$ and $n = 284$ is the least counterexample.
+\end{proposition}
+
+\section{Structural Mechanism and Proof of Theorem~\ref{thm:family}}
+
+Why does $(7, 13, 17)$ fail to stay optimal at $n = 284$? The identity
+\[
+  7^2 + 23^2 = 49 + 529 = 578 = 2 \cdot 17^2
+\]
+provides an alternative primitive progression $(7, 17, 23)$ consisting of distinct primes. Although its middle root $17$ exceeds $13$, choosing $(7, 17, 23)$ removes $13$ from the forbidden prime set $\{7, 13, 17\}$ and replaces it by $23$. Because $23$ does not appear among the smallest five odd primes needed when $2n - 1$ has five prime factors (counted with multiplicity), $13$ becomes \emph{available} as a multiplier factor with exponent~$1$. When $2n - 1 = 81p$ ($p \ge 7$ prime), avoiding $\{7, 13, 17\}$ forces any multiplier $m$ either to promote an exponent (as at $p = 7$, where $2^4 \cdot 3^3 \cdot 5 \cdot 11 = 23760$ trades $19$ for $2^3 \cdot 3^2$) or to include $19$ (giving $2^k \cdot 3 \cdot 5 \cdot 11 \cdot 19$ for $p \ge 11$). In both cases the factor saved by inserting $13$ instead of $19$ or raising $2, 3$ outweighs the ratio $17/13$.
+
+We begin with a simple multiplicativity identity. If $m = \prod_{q \mid m} q^{e_q}$ with $e_q = v_q(m) \ge 1$, then $m^2 = \prod_{q \mid m} q^{2e_q}$ has
+\begin{equation}\label{eq:tau_sq}
+  \taufn(m^2) = \prod_{q \mid m} (2e_q + 1).
+\end{equation}
+
+\subsection{Upper bound witness}
+
+Fix a prime $p \ge 7$, put $k = (p - 1)/2 \ge 3$ and $n(p) = (81p + 1)/2$, so that $2n(p) - 1 = 81p$ and $6n(p) - 3 = 243p$. Define
+\[
+  m'(p) := 2^k \cdot 3 \cdot 5 \cdot 11 \cdot 13 = 2145 \cdot 2^k.
+\]
+Clearly $\gcd(m'(p), 7 \cdot 17 \cdot 23) = 1$, and by~\eqref{eq:tau_sq},
+\[
+  \taufn(m'(p)^2) = (2k + 1) \cdot 3^4 = 81p.
+\]
+Setting $(x, y, z) = (7\,m'(p), 17\,m'(p), 23\,m'(p))$, we have $0 < x < y < z$ and
+\[
+  x^2 + z^2 = (7^2 + 23^2)\,m'(p)^2 = 2 \cdot 17^2\,m'(p)^2 = 2y^2.
+\]
+Moreover, since $7, 17, 23$ are distinct primes not dividing $m'(p)$,
+\[
+  \taufn(x^2) = \taufn(y^2) = \taufn(z^2) = 3\,\taufn(m'(p)^2) = 243p = 6n(p) - 3.
+\]
+As $y = 17 \cdot 2145 \cdot 2^k = 36465 \cdot 2^k$, it follows that
+\begin{equation}\label{eq:witness_ub}
+  a(n(p)) \le \bigl(36465 \cdot 2^k\bigr)^2.
+\end{equation}
+
+\subsection{Universal lower bound on the conjectured multiplier}
+
+To bound $m_0(n(p))$ from below, we first note two elementary exponential inequalities used in the case analysis.
+
+\begin{lemma}\label{lem:pow}
+For all integers $k \ge 3$, we have $8 \cdot 3^k \ge 27 \cdot 2^k$ (equivalently $8 \cdot 3^{k-1} \ge 9 \cdot 2^k$) and $3^{3k+1} \ge 7381 \cdot 2^k$.
+\end{lemma}
+
+\begin{proof}
+At $k = 3$, $8 \cdot 3^3 = 216 = 27 \cdot 2^3$, and if $8 \cdot 3^k \ge 27 \cdot 2^k$, then $8 \cdot 3^{k+1} = 3(8 \cdot 3^k) \ge 2(27 \cdot 2^k) = 27 \cdot 2^{k+1}$. Dividing by $3$ gives $8 \cdot 3^{k-1} \ge 9 \cdot 2^k$. Similarly, at $k = 3$, $3^{10} = 59049 > 59048 = 7381 \cdot 2^3$, and multiplying by $27 > 2$ at each step preserves $3^{3k+1} \ge 7381 \cdot 2^k$.
+\end{proof}
+
+\begin{lemma}[Universal Lower Bound]\label{lem:lb}
+Let $p \ge 7$ be prime and $k = (p - 1)/2 \ge 3$. For every positive integer $m$ coprime to $7 \cdot 13 \cdot 17$ with $\taufn(m^2) = 81p$, we have
+\[
+  m \ge 2970 \cdot 2^k.
+\]
+\end{lemma}
+
+\begin{proof}
+Write $e_q = v_q(m) \ge 1$ for each prime $q \mid m$. By~\eqref{eq:tau_sq}, $\prod_{q \mid m} (2e_q + 1) = 81p$. Since $p$ is prime, $p$ divides $2e_{q_0} + 1$ for some prime $q_0 \mid m$. Write $2e_{q_0} + 1 = c_0 p$, and let $S = \{q \mid m : q \neq q_0\}$. Then
+\[
+  c_0 \prod_{q \in S} (2e_q + 1) = 81,
+\]
+so $c_0 \in \{1, 3, 9, 27, 81\}$. Note that since $p = 2k + 1$, the condition $2e_{q_0} + 1 = c_0(2k + 1)$ gives $e_{q_0} = c_0 k + (c_0 - 1)/2$. We analyze all cases for $c_0$.
+
+\smallskip
+\noindent\textbf{Case 1: $c_0 \ge 9$.}
+Then $e_{q_0} \ge 9k + 4$. Since $q_0 \ge 2$ and $k \ge 3$, we have $8k + 4 \ge 28$, so
+\[
+  m \ge q_0^{e_{q_0}} \ge 2^{9k + 4} = 2^{8k + 4} \cdot 2^k \ge 2^{28} \cdot 2^k > 2970 \cdot 2^k.
+\]
+
+\smallskip
+\noindent\textbf{Case 2: $c_0 = 3$.}
+Here $e_{q_0} = 3k + 1$ and $\prod_{q \in S} (2e_q + 1) = 27$.
+\begin{itemize}
+  \item If $q_0 \ge 3$, then Lemma~\ref{lem:pow} directly gives
+  \[
+    m \ge 3^{3k + 1} \ge 7381 \cdot 2^k > 2970 \cdot 2^k.
+  \]
+  \item If $q_0 = 2$, then every $q \in S$ is an odd prime ($\ge 3$). If some $q_1 \in S$ satisfies $2e_{q_1} + 1 \ge 9$ (so $e_{q_1} \ge 4$), then $\prod_{q \in S} q^{e_q} \ge q_1^4 \ge 3^4 = 81$. Otherwise every $q \in S$ has $2e_q + 1 = 3$ (so $e_q = 1$), forcing $|S| = 3$ and $\prod_{q \in S} q^{e_q} \ge 3 \cdot 5 \cdot 7 = 105 > 81$. In both subcases, since $k \ge 3$ implies $2k + 1 \ge 7$,
+  \[
+    m = 2^{3k + 1} \prod_{q \in S} q^{e_q} \ge 81 \cdot 2^{2k + 1} \cdot 2^k \ge 81 \cdot 128 \cdot 2^k = 10368 \cdot 2^k > 2970 \cdot 2^k.
+  \]
+\end{itemize}
+
+\smallskip
+\noindent\textbf{Case 3: $c_0 = 1$.}
+Then $e_{q_0} = k$ and $\prod_{q \in S} (2e_q + 1) = 81$. We divide into three subcases according to the maximum factor $2e_q + 1$ for $q \in S$.
+
+\emph{Subcase 3a: Some $q_1 \in S$ has $2e_{q_1} + 1 \ge 27$.}
+Then $e_{q_1} \ge 13$. Since $q_0 \ge 2$ and $q_1 \ge 2$,
+\[
+  m \ge q_0^k q_1^{13} \ge 2^k \cdot 2^{13} = 8192 \cdot 2^k > 2970 \cdot 2^k.
+\]
+
+\emph{Subcase 3b: The maximum factor in $S$ is $9$, attained at some $q_1 \in S$ ($e_{q_1} = 4$).}
+Then $\prod_{q \in S \setminus \{q_1\}} (2e_q + 1) = 9$.
+\begin{itemize}
+  \item Suppose some $q_2 \in S \setminus \{q_1\}$ also has $2e_{q_2} + 1 = 9$, so $e_{q_2} = 4$ and $S = \{q_1, q_2\}$. If $q_0 = 2$, then $q_1, q_2$ are distinct odd primes, so $q_1 q_2 \ge 3 \cdot 5 = 15$ and
+  \[
+    m = 2^k q_1^4 q_2^4 \ge 15^4 \cdot 2^k = 50625 \cdot 2^k > 2970 \cdot 2^k.
+  \]
+  If $q_0 \ge 3$, then $q_1 q_2 \ge 2 \cdot 3 = 6$ and Lemma~\ref{lem:pow} yields
+  \[
+    m \ge 3^k (q_1 q_2)^4 \ge 1296 \cdot 3^k = 162 \cdot (8 \cdot 3^k) \ge 162 \cdot 27 \cdot 2^k = 4374 \cdot 2^k > 2970 \cdot 2^k.
+  \]
+  \item Otherwise, every $q \in S \setminus \{q_1\}$ has $2e_q + 1 = 3$ ($e_q = 1$), so $S = \{q_1, q_2, q_3\}$ has size~$3$. Note that any three distinct odd primes avoiding $\{7, 13, 17\}$ are at least $3, 5, 11$, whose product is $3 \cdot 5 \cdot 11 = 165$, and any four distinct primes avoiding $\{7, 13, 17\}$ have product at least $2 \cdot 3 \cdot 5 \cdot 11 = 330$.
+  \begin{itemize}
+    \item If $q_0 = 2$, then $q_1, q_2, q_3$ are three distinct odd primes avoiding $\{7, 13, 17\}$, with $q_1 \ge 3$, so $q_1 q_2 q_3 \ge 165$ and $q_1^3 \ge 27$, giving
+    \[
+      m = 2^k q_1^4 q_2 q_3 = 2^k (q_1 q_2 q_3) q_1^3 \ge 165 \cdot 27 \cdot 2^k = 4455 \cdot 2^k > 2970 \cdot 2^k.
+    \]
+    \item If $q_1 = 2$, then $q_0, q_2, q_3$ are three distinct odd primes avoiding $\{7, 13, 17\}$, with $q_0 \ge 3$, so $q_0 q_2 q_3 \ge 165$. By Lemma~\ref{lem:pow},
+    \begin{align*}
+      m &= 2^4 q_0^k q_2 q_3 = 16 (q_0 q_2 q_3) q_0^{k-1} \\
+        &\ge 16 \cdot 165 \cdot 3^{k-1} = 330 \cdot (8 \cdot 3^{k-1}) \ge 330 \cdot 9 \cdot 2^k = 2970 \cdot 2^k.
+    \end{align*}
+    \item If $q_0 \ge 3$ and $q_1 \ge 3$, then $\{q_0, q_1, q_2, q_3\}$ are four distinct primes avoiding $\{7, 13, 17\}$, so $q_0 q_1 q_2 q_3 \ge 330$ and $q_1^3 \ge 27$, whence
+    \[
+      m = (q_0 q_1 q_2 q_3)\, q_0^{k-1} q_1^3 \ge 330 \cdot 27 \cdot 3^{k-1} > 2970 \cdot 2^k.
+    \]
+  \end{itemize}
+\end{itemize}
+
+\emph{Subcase 3c: Every $q \in S$ satisfies $2e_q + 1 = 3$ ($e_q = 1$).}
+Then $|S| = 4$, so $m$ has five distinct prime factors avoiding $\{7, 13, 17\}$. The five smallest primes not in $\{7, 13, 17\}$ are $2, 3, 5, 11, 19$, whose product is $2 \cdot 3 \cdot 5 \cdot 11 \cdot 19 = 6270$. Since $q_0 \ge 2$,
+\[
+  m = q_0^{k - 1} \prod_{q \mid m} q \ge 6270 \cdot 2^{k - 1} = 3135 \cdot 2^k > 2970 \cdot 2^k.
+\]
+All cases yield $m \ge 2970 \cdot 2^k$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:family} and Corollary~\ref{cor:284}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:family}]
+By definition, $m_0(n(p))$ is coprime to $7 \cdot 13 \cdot 17$ with $\taufn(m_0(n(p))^2) = 2n(p) - 1 = 81p$. Lemma~\ref{lem:lb} therefore implies $m_0(n(p)) \ge 2970 \cdot 2^k$, so $13\,m_0(n(p)) \ge 13 \cdot 2970 \cdot 2^k = 38610 \cdot 2^k$. Combining this with~\eqref{eq:witness_ub} gives
+\[
+  a(n(p)) \le \bigl(36465 \cdot 2^k\bigr)^2 < \bigl(38610 \cdot 2^k\bigr)^2 \le 169\,m_0(n(p))^2.
+\]
+Because there are infinitely many primes $p \ge 7$ and $p \mapsto (81p + 1)/2$ is strictly increasing, the set $\{n \ge 1 : a(n) < 169\,m_0(n)^2\}$ is infinite.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:284}]
+Set $p = 7$, so $k = 3$ and $n(7) = 284$. Let $m_0 = 2^4 \cdot 3^3 \cdot 5 \cdot 11 = 23760$. Since $\gcd(m_0, 7 \cdot 13 \cdot 17) = 1$ and $\taufn(m_0^2) = 9 \cdot 7 \cdot 3 \cdot 3 = 567 = 2 \cdot 284 - 1$, we have $m_0(284) \le 23760$. On the other hand, Lemma~\ref{lem:lb} at $p = 7$ yields $m_0(284) \ge 2970 \cdot 2^3 = 23760$, so $m_0(284) = 23760$ and $13\,m_0(284) = 308880$. The witness at $p = 7$ is $m'(7) = 2^3 \cdot 3 \cdot 5 \cdot 11 \cdot 13 = 17160$, yielding $(x, y, z) = (120120, 291720, 394680)$ and $a(284) \le 291720^2 < 308880^2 = 169\,m_0(284)^2$.
+\end{proof}
+
+\begin{remark}\label{rem:ratios}
+In fact, the lower bound in Lemma~\ref{lem:lb} shows $m_0(n(p)) = 3135 \cdot 2^k$ for all primes $p \ge 11$: equality $2970 \cdot 2^k$ is only attained when $8 \cdot 3^{k-1} = 9 \cdot 2^k$, i.e., $k = 3$ ($p = 7$). Thus the root ratio $17\,m'(p) / (13\,m_0(n(p)))$ equals $17/18$ at $p = 7$ and $36465 / (13 \cdot 3135) = 17/19$ for all primes $p \ge 11$.
+\end{remark}
+
+\section{Computational Verification and Lean~4 Formalization}
+
+\subsection{Gaussian-integer search and Python verification}
+
+To verify Proposition~\ref{prop:min} and cross-check small instances of Theorem~\ref{thm:family}, we implemented a standalone standard-library script \texttt{verify\_a399993.py}. To enumerate all $0 < x < y < z$ satisfying $x^2 + z^2 = 2y^2$ for a fixed integer $y$, observe that
+\[
+  \Bigl(\frac{z - x}{2}\Bigr)^2 + \Bigl(\frac{z + x}{2}\Bigr)^2 = y^2,
+\]
+so every solution corresponds to a representation $y^2 = u^2 + v^2$ with integers $0 < u < v$, where $x = v - u$ and $z = v + u$. Factoring $y^2$ in $\Z[i]$ directly generates every such pair $(u, v)$ without missing any progression.
+
+Exhaustively generating all $y \le 13\,m_0(n)$ with $\taufn(y^2) = 6n - 3$ across every $1 \le n \le 284$ (cross-checked using the first 40 primes and independently confirmed with the first 200 primes) yields zero counterexamples for $1 \le n \le 283$, and at $n = 284$ returns $(120120, 291720, 394680)$ as the unique solution with $y \le 291720$. Table~\ref{tab:family} lists the first six members of the prime family in Theorem~\ref{thm:family}.
+
+\begin{table}[ht]
+\centering
+\caption{First six counterexamples in the prime family $n(p) = (81p + 1)/2$ from Theorem~\ref{thm:family}.}
+\label{tab:family}
+\begin{tabular}{@{}rrrrrrr@{}}
+\toprule
+$p$ & $k$ & $n(p)$ & $2n(p)-1$ & $17\,m'(p)$ & $13\,m_0(n(p))$ & Ratio \\
+\midrule
+$7$  & $3$  & $284$ & $567$  & $291720$   & $308880$   & $17/18$ \\
+$11$ & $5$  & $446$ & $891$  & $1166880$  & $1304160$  & $17/19$ \\
+$13$ & $6$  & $527$ & $1053$ & $2333760$  & $2608320$  & $17/19$ \\
+$17$ & $8$  & $689$ & $1377$ & $9335040$  & $10433280$ & $17/19$ \\
+$19$ & $9$  & $770$ & $1539$ & $18670080$ & $20866560$ & $17/19$ \\
+$23$ & $11$ & $932$ & $1863$ & $74680320$ & $83466240$ & $17/19$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Lean~4 / Mathlib formalization}
+
+All analytic results—Definitions~\eqref{eq:ap}--\eqref{eq:tau}, Theorem~\ref{thm:family}, and Corollary~\ref{cor:284}—are formalized in Lean~4 (\texttt{v4.37.0-rc1}) with Mathlib in \texttt{lean/A399993.lean}. Running \texttt{lake build} compiles cleanly with exit code~$0$ and zero \texttt{sorry}s. In particular, the module defines\\ \texttt{IsValidMiddleSquare}, \texttt{IsConjM}, \texttt{a399993}, \texttt{conjM}, and \texttt{a399993\_conj\_rhs}, and proves the following five top-level theorems:
+\begin{enumerate}\sloppy
+  \item \texttt{a399993\_counterexample\_family}: for every prime $p \ge 7$,
+  \texttt{a399993 ((81 * p + 1) / 2) \_} $<$ \texttt{a399993\_conj\_rhs ((81 * p + 1) / 2) \_};
+  \item \texttt{a399993\_conjM\_284}: \texttt{conjM 284 \_ = 23760};
+  \item \texttt{a399993\_counterexample\_284}:\\
+  \texttt{a399993 284 \_ $\le$ 291720\^{}2 $\wedge$ 291720\^{}2 < 308880\^{}2}\\
+  $\wedge$ \texttt{a399993\_conj\_rhs 284 \_ = 308880\^{}2};
+  \item \texttt{a399993\_conjecture\_false}:\\
+  $\neg\,(\forall n\ (hn : 1 \le n),\ \texttt{a399993 } n\ hn = \texttt{a399993\_conj\_rhs } n\ hn)$;
+  \item \texttt{a399993\_infinitely\_many\_counterexamples}:\\
+  \texttt{Set.Infinite \{n : $\N$ | $\exists$ hn : 1 $\le$ n,}\\
+  \texttt{\ \ a399993 n hn < a399993\_conj\_rhs n hn\}}.
+\end{enumerate}
+Running \texttt{\#print axioms} confirms that all five theorems depend solely on the three standard Lean/Mathlib axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. (Proposition~\ref{prop:min}—exact equality $a(284) = 291720^2$ and absence of counterexamples for $1 \le n \le 283$—is established by exhaustive Python computation rather than inside Lean~4, as it is not required to refute the conjecture.)
+
+\section*{Disclosure of AI Assistance}
+
+Generative AI tools (Gemini / Antigravity) were used to assist in counterexample discovery, Python computational verification, Lean~4 formalization, and \LaTeX{} drafting. The author reviewed, verified, and takes full responsibility for all mathematical arguments, calculations, formalizations, and references in this manuscript.
+
+\begin{thebibliography}{9}
+
+\bibitem{Dickson20}
+L.~E.~Dickson,
+\emph{History of the Theory of Numbers, Vol.~II: Diophantine Analysis},
+Carnegie Institution of Washington, Publication No.~256, 1920.
+
+\bibitem{OEIS-A399993}
+S.~Hussain,
+Entry A399993 in \emph{The On-Line Encyclopedia of Integer Sequences},
+OEIS Foundation Inc., \url{https://oeis.org/A399993}, December 1, 2026 (with companion file \url{https://oeis.org/A399993/a399993_2.txt}).
+
+\bibitem{OEIS-A016017}
+OEIS Foundation Inc.,
+Entry A016017 in \emph{The On-Line Encyclopedia of Integer Sequences},
+\url{https://oeis.org/A016017}.
+
+\bibitem{OEIS-A000005}
+OEIS Foundation Inc.,
+Entry A000005 in \emph{The On-Line Encyclopedia of Integer Sequences},
+\url{https://oeis.org/A000005}.
+
+\end{thebibliography}
+
+\end{document}
